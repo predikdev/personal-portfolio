@@ -1,0 +1,84 @@
+---
+import Seo from '../components/Seo.astro'
+import Nav from '../components/Nav.astro'
+import Footer from '../components/Footer.astro'
+import JsonLd from '../components/JsonLd.astro'
+import { getSiteSettings } from '../lib/queries'
+import '../styles/global.css'
+
+interface Props {
+  title: string
+  description: string
+  ogImage?: string
+  noindex?: boolean
+}
+
+const { title, description, ogImage, noindex } = Astro.props
+
+const settings = await getSiteSettings()
+const siteName = settings?.siteTitle ?? 'Portfolio'
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  url: Astro.site?.toString(),
+}
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <script is:inline>
+      ;(function () {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+    <Seo
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      noindex={noindex}
+      siteName={siteName}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://cdn.sanity.io" />
+    <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
+    <meta name="author" content={siteName} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <JsonLd schema={websiteSchema} />
+    {
+      import.meta.env.PUBLIC_ANALYTICS_ID && import.meta.env.PUBLIC_ANALYTICS_SRC && (
+        <script
+          is:inline
+          defer
+          data-website-id={import.meta.env.PUBLIC_ANALYTICS_ID}
+          src={import.meta.env.PUBLIC_ANALYTICS_SRC}
+        />
+      )
+    }
+  </head>
+  <body class="bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+    <a
+      href="#main-content"
+      class="sr-only fixed top-4 left-4 z-50 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:outline-none dark:bg-zinc-100 dark:text-zinc-900"
+    >
+      Skip to content
+    </a>
+    <Nav siteName={siteName} />
+    <main id="main-content" class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <slot />
+    </main>
+    <Footer socialLinks={settings?.socialLinks} />
+  </body>
+</html>

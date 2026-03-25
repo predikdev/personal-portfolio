@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { Github, Linkedin, Twitter, Mail } from 'lucide-astro'
+import { getSiteSettings } from '../lib/queries'
+import { urlFor } from '../lib/sanity'
+
+const settings = await getSiteSettings()
+---
+
+<BaseLayout title="About" description={settings?.bio?.slice(0, 160) ?? 'About me'}>
+  <div class="flex flex-col gap-8 sm:flex-row sm:gap-12">
+    {
+      settings?.profileImage && (
+        <img
+          src={urlFor(settings.profileImage)
+            .width(400)
+            .height(400)
+            .format('webp')
+            .quality(80)
+            .url()}
+          alt={settings.profileImage.alt ?? 'Profile photo'}
+          width={400}
+          height={400}
+          loading="lazy"
+          decoding="async"
+          class="size-40 rounded-full object-cover sm:size-48"
+        />
+      )
+    }
+    <div>
+      <h1 class="text-3xl font-bold">{settings?.siteTitle ?? 'About'}</h1>
+      {
+        settings?.bio && (
+          <p class="mt-4 whitespace-pre-line text-zinc-600 dark:text-zinc-400">{settings.bio}</p>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    (settings?.email || settings?.socialLinks) && (
+      <div class="mt-12">
+        <h2 class="text-xl font-bold">Contact</h2>
+        <ul class="mt-4 flex gap-4">
+          {settings.email && (
+            <li>
+              <a
+                href={`mailto:${settings.email}`}
+                class="flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                <Mail class="size-5" />
+                Email
+              </a>
+            </li>
+          )}
+          {settings.socialLinks?.github && (
+            <li>
+              <a
+                href={settings.socialLinks.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                <Github class="size-5" />
+                GitHub
+              </a>
+            </li>
+          )}
+          {settings.socialLinks?.linkedin && (
+            <li>
+              <a
+                href={settings.socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                <Linkedin class="size-5" />
+                LinkedIn
+              </a>
+            </li>
+          )}
+          {settings.socialLinks?.twitter && (
+            <li>
+              <a
+                href={settings.socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                <Twitter class="size-5" />
+                Twitter
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import ProjectCard from '../components/ProjectCard.astro'
+import JsonLd from '../components/JsonLd.astro'
+import { getProjects, getSiteSettings } from '../lib/queries'
+
+const settings = await getSiteSettings()
+const projects = await getProjects()
+const featuredProjects = projects.slice(0, 3)
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: settings?.siteTitle,
+  url: Astro.site?.toString(),
+  ...(settings?.socialLinks?.github && {
+    sameAs: [
+      settings.socialLinks.github,
+      settings.socialLinks?.linkedin,
+      settings.socialLinks?.twitter,
+    ].filter(Boolean),
+  }),
+}
+---
+
+<BaseLayout title="Home" description={settings?.siteDescription ?? 'Personal portfolio'}>
+  <JsonLd schema={personSchema} />
+
+  <section class="py-12 sm:py-16">
+    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+      {settings?.siteTitle ?? 'Hello'}
+    </h1>
+    <p class="mt-4 text-lg text-zinc-600 dark:text-zinc-400">
+      {settings?.siteDescription ?? 'Welcome to my portfolio.'}
+    </p>
+    <a
+      href="/projects"
+      class="mt-6 inline-block rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+    >
+      View projects
+    </a>
+  </section>
+
+  {
+    featuredProjects.length > 0 && (
+      <section class="mt-8">
+        <h2 class="text-2xl font-bold">Featured projects</h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+          {featuredProjects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="mt-16 rounded-lg border border-zinc-200 p-6 dark:border-zinc-800">
+    <h2 class="text-xl font-bold">About me</h2>
+    <p class="mt-2 text-zinc-600 dark:text-zinc-400">
+      {settings?.bio?.slice(0, 200) ?? 'More about me coming soon.'}
+      {settings?.bio && settings.bio.length > 200 ? '...' : ''}
+    </p>
+    <a
+      href="/about"
+      class="mt-4 inline-block text-sm font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
+    >
+      Read more
+    </a>
+  </section>
+</BaseLayout>

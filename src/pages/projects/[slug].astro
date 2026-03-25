@@ -1,0 +1,105 @@
+---
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import JsonLd from '../../components/JsonLd.astro'
+import { getProjects, getProjectBySlug } from '../../lib/queries'
+import { urlFor } from '../../lib/sanity'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const projects = await getProjects()
+  return projects.map((project) => ({
+    params: { slug: project.slug.current },
+  }))
+}
+
+const { slug } = Astro.params
+const project = await getProjectBySlug(slug)
+
+if (!project) {
+  return Astro.redirect('/404')
+}
+
+const creativeWorkSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.title,
+  description: project.description,
+  url: Astro.url.href,
+  ...(project.publishedAt && { datePublished: project.publishedAt }),
+}
+---
+
+<BaseLayout
+  title={project.title}
+  description={project.description}
+  ogImage={project.image
+    ? urlFor(project.image).width(1200).height(630).format('webp').url()
+    : undefined}
+>
+  <JsonLd schema={creativeWorkSchema} />
+
+  <a
+    href="/projects"
+    class="text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+    >&larr; Back to projects</a
+  >
+
+  <article class="mt-6">
+    <h1 class="text-3xl font-bold">{project.title}</h1>
+
+    {
+      project.image && (
+        <img
+          src={urlFor(project.image).width(800).format('webp').quality(80).url()}
+          alt={project.image.alt ?? project.title}
+          width={800}
+          height={450}
+          loading="lazy"
+          decoding="async"
+          class="mt-6 aspect-video w-full rounded-lg object-cover"
+        />
+      )
+    }
+
+    <p class="mt-4 text-zinc-600 dark:text-zinc-400">{project.description}</p>
+
+    {
+      project.technologies && project.technologies.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {project.technologies.map((tech) => (
+            <li class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              {tech}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <div class="mt-6 flex gap-4">
+      {
+        project.url && (
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
+          >
+            Live site
+          </a>
+        )
+      }
+      {
+        project.repoUrl && (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
+          >
+            Repository
+          </a>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
